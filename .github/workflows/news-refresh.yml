@@ -18,12 +18,13 @@ jobs:
         run: |
           python3 -m py_compile scripts/collect.py
           python3 scripts/collect.py
+          python3 scripts/archive.py
           python3 -m json.tool data/earthquakes.json > /dev/null
       - name: Publish snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/earthquakes.json
+          git add data/earthquakes.json data/archive.json database/news.sqlite3
           git diff --cached --quiet && exit 0
           git commit -m "Refresh public earthquake data"
           git pull --rebase
