@@ -1,0 +1,30 @@
+name: Refresh public news data
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: news-refresh
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and collect
+        run: |
+          python3 -m py_compile scripts/collect.py
+          python3 scripts/collect.py
+          python3 -m json.tool data/earthquakes.json > /dev/null
+      - name: Publish snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/earthquakes.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh public earthquake data"
+          git pull --rebase
+          git push
