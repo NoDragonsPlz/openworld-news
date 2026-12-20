@@ -29,3 +29,13 @@ jobs:
           git commit -m "Refresh public earthquake data"
           git pull --rebase
           git push
+      - name: Synchronize hosted PostgreSQL
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning::DATABASE_URL not configured; SQLite archive retained"
+            exit 0
+          fi
+          python3 -m pip install 'psycopg[binary]>=3.2,<4'
+          python3 scripts/postgres_sync.py
