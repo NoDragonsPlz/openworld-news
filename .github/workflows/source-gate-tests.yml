@@ -1,0 +1,15 @@
+name: Source gate regression
+on:
+  pull_request:
+  push:
+    branches: [development/source-gate]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m compileall -q scripts tests
+      - run: PYTHONPATH=scripts python3 -m unittest discover -s tests -v

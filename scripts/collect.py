@@ -1,6 +1,7 @@
 """Collect approved USGS public factual data; preserve last good snapshot on failure."""
 import json, pathlib, urllib.request, datetime, math
-URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
+from source_registry import approved_feed, approved_article
+URL = approved_feed("usgs")
 def normalize(payload):
     if not isinstance(payload.get("features"), list):
         raise ValueError("Invalid feed")
@@ -9,7 +10,7 @@ def normalize(payload):
         p = f["properties"]
         if not isinstance(p["mag"], (int,float)) or not math.isfinite(p["mag"]) or p["mag"] < 4.5:
             continue
-        if not isinstance(p["time"], (int,float)) or not isinstance(p["url"], str) or not p["url"].startswith("https://earthquake.usgs.gov/"):
+        if not isinstance(p["time"], (int,float)) or not approved_article("usgs", p["url"]):
             raise ValueError("Invalid event")
         out[f["id"]] = {"id": f["id"], "properties": {k:p[k] for k in ("mag","time","url","place")}}
     return sorted(out.values(), key=lambda f:f["properties"]["time"], reverse=True)
